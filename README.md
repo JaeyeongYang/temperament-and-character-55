@@ -15,4 +15,13 @@ TCI-55 연구를 참고해 독립적으로 만든 한국어 자기 탐색 질문
 
 - `questions.js`는 문항·채점 방향·해석 문구를, `app.js`는 채점·저장·비교·공유를 담당합니다.
 - `index.html`과 `result.html`은 `_layouts/questionnaire.html`을 공유합니다. 페이지 제목은 `_data/titles.yml`에서 관리합니다.
-- 로컬 실행은 `jekyll serve`를 사용합니다. `main`에 푸시하면 GitHub Pages에 배포됩니다.
+- Node.js 24와 Python 3 환경에서 아래 명령으로 검사합니다. 테스트는 가상 응답만 사용합니다.
+
+```sh
+npm ci
+npx playwright install chromium
+npm run check
+npm test
+```
+
+GitHub Actions는 PR과 `main`에서 Jekyll 빌드 결과를 테스트합니다. `main`에서 통과한 사이트 파일만 GitHub Pages에 배포합니다.

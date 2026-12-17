@@ -3,3 +3,10 @@
 skills-lock.json
 walk-ExtraBold.woff2
 walk-Regular.woff2
+
+# Local dependencies, builds and test output
+node_modules/
+_site/
+.test-site/
+test-results/
+playwright-report/

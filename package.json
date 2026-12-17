@@ -1,0 +1,14 @@
+{
+  "name": "temperament-and-character-55",
+  "private": true,
+  "scripts": {
+    "check": "node --check app.js && node --check questions.js && node --check playwright.config.mjs && node --check scripts/site.mjs",
+    "test": "node scripts/site.mjs && playwright test",
+    "test:built": "node scripts/site.mjs --jekyll && playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "liquidjs": "10.31.0",
+    "yaml": "2.9.1"
+  }
+}
