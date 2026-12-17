@@ -25,3 +25,5 @@ npm test
 ```
 
 GitHub Actions는 PR과 `main`에서 Jekyll 빌드 결과를 테스트합니다. `main`에서 통과한 사이트 파일만 GitHub Pages에 배포합니다.
+
+Dependabot은 매주 npm과 GitHub Actions 업데이트를 확인합니다. 허용된 파일만 수정한 Dependabot PR은 메이저 업데이트를 포함해 `npm audit`과 테스트를 통과하면 자동 병합됩니다.
