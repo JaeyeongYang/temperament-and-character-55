@@ -440,6 +440,14 @@ function results(scores=tally(),{shared=false,restore=false,uniform=false,saved=
 }
 const url=new URL('./',location.href).href;
 const {homeTitle,resultTitle}=document.body.dataset;
+document.querySelector('#home-link').onclick=event=>{
+ if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+ event.preventDefault();
+ if(answers.length&&!confirm('처음으로 돌아가면 지금까지 작성한 답변이 사라져요. 돌아갈까요?'))return;
+ if(location.hash||history.state?.view===resultKey)history.pushState(null,'',url);
+ else if(location.href!==url)history.replaceState(null,'',url);
+ home();
+};
 const shareButton=document.querySelector('#share');
 const optionsDialog=document.querySelector('#share-options');
 const currentButton=document.querySelector('#share-current');
