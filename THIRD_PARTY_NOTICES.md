@@ -6,7 +6,7 @@
 
 | 대상 | 적용 조건 |
 | --- | --- |
-| `index.html`의 마크업, `style.css`, `app.js`의 화면·계산·공유 로직 | MIT |
+| `_layouts/questionnaire.html`의 마크업, `style.css`, `app.js`의 화면·계산·저장·비교·공유 로직 | MIT |
 | `questions.js` 전체와 문항·채점 기준·해석 문구 | 웹 코드 MIT 적용 제외. 별도 재사용 허가를 부여하지 않습니다. |
 | `landscape.webp`, `icon.svg` | 웹 코드 MIT 적용 제외. 별도 재사용 허가를 부여하지 않습니다. |
 | GitHub 아이콘 및 Pretendard | 아래 각 자료의 라이선스 적용 |

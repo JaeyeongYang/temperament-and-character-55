@@ -6,8 +6,13 @@ TCI-55 연구를 참고해 독립적으로 만든 한국어 자기 탐색 질문
 
 **[MIT 라이선스](LICENSE)는 웹 코드에만 적용됩니다.** 문항·채점 기준·해석 문구와 이미지는 제외됩니다. [자료별 이용 조건](THIRD_PARTY_NOTICES.md)을 확인해 주세요.
 
+## 결과 저장과 공유
+
+- 최근 결과 한 건과 검사 일시를 브라우저의 `localStorage`에 저장합니다. 개별 답변은 저장하지 않습니다.
+- `result.html#result=v1.…`에는 일곱 점수만 담깁니다. 같은 브라우저에 저장된 내 결과와 비교할 수 있습니다. 기존 `/#result=v1.…` 링크도 지원합니다.
+
 ## 개발 및 배포
 
-- `questions.js`에 문항·채점 방향·해석 문구를, `app.js`에 결과 계산과 공유 로직을 정의합니다.
-- 결과 링크의 `#result=v1`에는 일곱 점수만 담깁니다. 채점 방식을 변경할 때는 기존 링크와의 호환성을 확인하세요.
-- 로컬에서는 Jekyll을 설치한 뒤 `jekyll serve`로 실행합니다. `main`에 푸시하면 GitHub Pages에 배포됩니다.
+- `questions.js`는 문항·채점 방향·해석 문구를, `app.js`는 채점·저장·비교·공유를 담당합니다.
+- `index.html`과 `result.html`은 `_layouts/questionnaire.html`을 공유합니다. 페이지 제목은 `_data/titles.yml`에서 관리합니다.
+- 로컬 실행은 `jekyll serve`를 사용합니다. `main`에 푸시하면 GitHub Pages에 배포됩니다.
