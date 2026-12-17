@@ -44,7 +44,8 @@ function screen(markup) {
  window.removeEventListener('beforeunload',warnOnExit);
  main.innerHTML=markup;
  window.scrollTo(0,0);
- document.querySelector('#share').hidden=location.protocol==='file:' || !main.querySelector('.cover');
+ for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
+ configureShare();
  const title=main.querySelector('h1');
  title.tabIndex=-1;
  title.focus({preventScroll:true});
@@ -236,6 +237,8 @@ function results(scores=tally(),{shared=false,uniform=false,saved=true,completed
  }
  tabs.forEach(tab=>tab.onclick=()=>show(tab.getAttribute('aria-controls')));
  main.querySelectorAll('.scale').forEach(btn=>btn.onclick=()=>show('analysis',btn.dataset.key));
+ const resultLink=url+'#result=v1.'+scores.join('.');
+ configureShare(resultLink,shared);
  if(shared){
   if(paused&&answers.length)window.addEventListener('beforeunload',warnOnExit);
   document.querySelector('#mine').onclick=()=>{
@@ -247,12 +250,49 @@ function results(scores=tally(),{shared=false,uniform=false,saved=true,completed
  const send=document.querySelector('#send');
  if(location.protocol==='file:')send.parentElement.hidden=true;
  document.querySelector('#blank').onclick=()=>share(url,'시작');
- send.onclick=()=>share(url+'#result=v1.'+rows.map(row=>row.score).join('.'),'결과');
+ send.onclick=()=>share(resultLink,'결과');
  document.querySelector('#again').onclick=()=>{if(confirm('이 탭에 저장한 결과를 지울까요? 이미 보낸 링크는 계속 열려요.'))clearResult()};
 }
 const url=location.origin+location.pathname;
-if(location.protocol==='file:')document.querySelector('#share').hidden=true;
-document.querySelector('#share').onclick=()=>share(url,'시작');
+const shareButton=document.querySelector('#share');
+const optionsDialog=document.querySelector('#share-options');
+const currentButton=document.querySelector('#share-current');
+for(const action of document.querySelectorAll('.site-actions > *')){
+ for(const event of ['pointerenter','focus'])action.addEventListener(event,()=>action.classList.remove('dismissed'));
+ action.addEventListener('click',()=>action.classList.add('dismissed'));
+}
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape')document.querySelectorAll('.site-actions > *').forEach(el=>el.classList.add('dismissed'));
+});
+document.querySelector('#share-empty').onclick=()=>{
+ optionsDialog.close();
+ share(url,'질문지');
+};
+function configureShare(resultLink=null,shared=false){
+ shareButton.hidden=location.protocol==='file:'||!!main.querySelector('.quiz');
+ currentButton.onclick=null;
+ if(!resultLink){
+  shareButton.setAttribute('aria-label','질문지 링크 공유');
+  shareButton.removeAttribute('aria-haspopup');
+  shareButton.onclick=()=>share(url,'질문지');
+  return;
+ }
+ const label=shared?'받은 결과 다시 공유':'내 결과 공유';
+ shareButton.setAttribute('aria-label',label);
+ shareButton.setAttribute('aria-haspopup','dialog');
+ shareButton.onclick=()=>{
+  document.querySelector('#share-heading').textContent=shared?'받은 결과를 다시 공유할까요?':'내 결과를 공유할까요?';
+  document.querySelector('#share-detail').textContent=shared
+   ?'상대방의 일곱 점수와 해석이 포함돼요. 결과를 보내 준 사람의 동의를 먼저 확인해 주세요.'
+   :'링크를 가진 누구나 일곱 점수와 해석을 볼 수 있어요. 내 결과를 지워도 이미 보낸 링크는 계속 열려요.';
+  currentButton.textContent=label;
+  optionsDialog.showModal();
+ };
+ currentButton.onclick=()=>{
+  optionsDialog.close();
+  share(resultLink,'결과');
+ };
+}
 async function share(link,kind){
  try{
   if(navigator.share){await navigator.share({title:document.title+' · '+kind,url:link});return}

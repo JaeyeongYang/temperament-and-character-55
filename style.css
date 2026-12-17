@@ -45,16 +45,26 @@ header strong span{font-weight:620;font-size:16px;color:var(--teal)}
  header strong{flex-direction:column;gap:0;line-height:1.25}
 }
 .share,small,.note,details,footer,.terms{font-size:15px;color:var(--muted)}
-.share{gap:6px}
-.site-actions,.github{display:flex;align-items:center}
-.site-actions{gap:16px}
-.github{gap:8px;min-width:44px;min-height:44px;justify-content:center;color:var(--ink);font-weight:620;font-size:15px;text-decoration:none}
-.github svg{width:22px;height:22px;fill:#1f2328;stroke:none}
-.github:hover span{text-decoration:underline;text-underline-offset:4px}
-@media(max-width:760px){
- .site-actions{gap:4px;margin-right:-8px}
- .github span{display:none}
+.site-actions{display:flex;align-items:center;gap:4px;margin-right:-8px}
+.site-actions :is(button,a){display:grid;place-items:center;position:relative;width:44px;height:44px;padding:0;border-radius:10px;color:var(--ink)}
+.site-actions svg{width:22px;height:22px}
+.github svg{fill:#1f2328;stroke:none}
+.site-actions :is(button,a)::after{
+ content:attr(aria-label);position:absolute;top:100%;right:0;z-index:3;
+ padding:6px 10px;border-radius:7px;background:var(--ink);color:white;
+ font:540 13px/1.5 "Pretendard Variable",sans-serif;white-space:nowrap;visibility:hidden
 }
+.site-actions :focus-visible:not(.dismissed)::after{visibility:visible}
+@media(hover:hover){
+ .site-actions :is(button,a):hover{background:#e3ece5;text-decoration:none}
+ .site-actions :is(button,a):hover:not(.dismissed)::after{visibility:visible;transition:visibility 0s .25s}
+}
+#share-options{padding:24px}
+#share-options h2{font-size:21px}
+#share-options p{margin:8px 0 20px}
+#share-options button{width:100%}
+#share-options .primary{font-size:16px;padding:12px}
+#share-empty{color:var(--teal);text-decoration:underline;text-underline-offset:4px;margin-top:8px}
 @media(max-width:355px){header{gap:4px}.site-actions{gap:0}}
 .primary,.choice{font-weight:680;width:100%;padding:15px 20px;border-radius:12px;font-size:18px}
 .primary{background:var(--teal);color:white;justify-content:center;margin:0;min-height:56px}
