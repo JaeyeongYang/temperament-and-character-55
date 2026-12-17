@@ -83,7 +83,14 @@ test('both pages reference the tested revision and have distinct link previews',
     const title = await page.title();
     titles.add(title);
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', title);
+    const image = 'https://jaeyeongyang.github.io/temperament-and-character-55/share.jpg';
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', image);
+    await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', image);
+    await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image');
     await expect(page.locator('script[src^="app.js"]')).toHaveAttribute('src', 'app.js?v=' + (process.env.GITHUB_SHA || 'local'));
   }
   expect(titles.size).toBe(2);
+  const preview = await page.request.get('./share.jpg');
+  expect(preview.ok()).toBeTruthy();
+  expect(preview.headers()['content-type']).toBe('image/jpeg');
 });

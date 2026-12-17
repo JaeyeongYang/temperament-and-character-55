@@ -4,14 +4,14 @@ import { parse } from 'yaml';
 
 // Serve and publish only these files. CI uses the actual Jekyll output.
 const assets = ['index.html', 'result.html', 'app.js', 'questions.js', 'style.css',
-  'landscape.webp', 'icon.svg', 'licenses/Octicons-MIT.txt', 'licenses/Pretendard-OFL.txt'];
+  'landscape.webp', 'share.jpg', 'icon.svg', 'licenses/Octicons-MIT.txt', 'licenses/Pretendard-OFL.txt'];
 const output = '.test-site';
 const built = process.argv.includes('--jekyll');
 const text = path => readFile(path, 'utf8');
 const engine = new Liquid({ strictVariables: true, strictFilters: true });
 const site = {
   data: { titles: parse(await text('_data/titles.yml')) },
-  github: { build_revision: process.env.GITHUB_SHA || 'local' }
+  github: { url: 'https://jaeyeongyang.github.io/temperament-and-character-55', build_revision: process.env.GITHUB_SHA || 'local' }
 };
 
 async function render(path) {
