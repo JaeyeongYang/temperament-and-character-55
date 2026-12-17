@@ -148,12 +148,68 @@ function reading({key,name,score,total}){
  <p>${describeScale(key,score,total)}</p>${key==='P'?`<p class="note">${persistenceNote}</p>`:''}
  <p class="prompt">${groups[key][2]}</p></article>`;
 }
+function profile(axes,plot){
+ const line=plot==='line';
+ const point=(i,r=1)=>{
+  if(line)return [67+i*45,265-r*226];
+  const angle=i*2*Math.PI/7;
+  return [190+126*r*Math.sin(angle),168-126*r*Math.cos(angle)];
+ };
+ const shape=radius=>axes.map((v,i)=>point(i,radius(v)).join(',')).join(' ');
+ const grid=line?[0,.25,.5,.75,1].map(r=>{
+  const y=point(0,r)[1];
+  return `<path d="M47 ${y}H357"/><text x="41" y="${y+4}" class="tick" fill="var(--muted)">${100*r}%</text>`;
+ }).join(''):[.25,.5,.75,1].map(r=>`<polygon points="${shape(()=>r)}"/>`).join('');
+ const spokes=line?'':axes.map((_,i)=>`<path d="M190 168 L${point(i)}"/>`).join('');
+ const labels=[[190,21],[325,73],[349,207],[260,314],[120,314],[32,207],[54,73]];
+ const names=axes.map(({name},i)=>{
+  const [x,y]=line?[point(i)[0],292]:labels[i];
+  const lines=line?(name.length===4?[name.slice(0,2),name.slice(2)]:name.split(' ')):name.split(' ');
+  return `<text class="${line?'category':'radial'}" x="${x}" y="${line?y:y-(lines.length-1)*9}" fill="var(--${i<4?'orange':'indigo'})">${lines.map((line,j)=>`<tspan x="${x}" dy="${j*18}">${line}</tspan>`).join('')}</text>`;
+ }).join('');
+ const series=['self','peer'].map(key=>{
+  const radius=v=>v[key]/v.total;
+  const dots=axes.map((v,i)=>{
+   const [x,y]=point(i,radius(v));
+   return key==='self'?`<circle cx="${x}" cy="${y}" r="4.3"/>`:`<rect x="${x-6}" y="${y-6}" width="12" height="12" rx="2"/>`;
+  }).join('');
+  const tag=line?'polyline':'polygon';
+  return {path:`<g class="${key}"><${tag} points="${shape(radius)}"/></g>`,dots:`<g class="${key}">${dots}</g>`};
+ });
+ return `<svg viewBox="0 0 380 334" aria-hidden="true"><g stroke="#c6d1cb" stroke-width="1.3">${grid}${spokes}</g>${series.map(s=>s.path).join('')}${series[1].dots}${series[0].dots}${names}</svg>`;
+}
+function comparisonRow({name,total,self:a,peer:b}){
+   return `<div class="duo" role="img" aria-label="${name}, ${total}개 중 나 ${a}개, 상대 ${b}개"><b>${name}</b><span class="self"><i>나</i>${a}<small>/${total}</small></span><span class="peer"><i>상대</i>${b}<small>/${total}</small></span>
+    <div class="rail" aria-hidden="true">${'<u></u>'.repeat(total+1)}<em></em><strong class="peer"></strong><strong class="self"></strong></div></div>`;
+}
+function setupComparison(axes){
+ const card=main.querySelector('#comparison .profile');
+ main.querySelectorAll('.rail').forEach((rail,i)=>{
+   const {self:a,peer:b,total}=axes[i];
+   const pct=n=>(100*n/total)+'%';
+   rail.querySelector('.self').style.left=pct(a);
+   rail.querySelector('.peer').style.left=pct(b);
+   rail.querySelector('em').style.left=pct(Math.min(a,b));
+   rail.querySelector('em').style.width=pct(Math.abs(a-b));
+ });
+ let plot='radar';
+ const choices=card.querySelectorAll('[data-plot]');
+ function draw(){
+  for(const choice of choices)choice.setAttribute('aria-pressed',String(choice.dataset.plot===plot));
+  card.querySelector('svg')?.remove();
+  card.insertAdjacentHTML('beforeend',profile(axes,plot));
+ }
+ for(const choice of choices)choice.onclick=()=>{
+  plot=choice.dataset.plot;
+  draw();
+ };
+ draw();
+}
 const resultKey='tci55.personal.v1';
 function validScores(scores){
  return Array.isArray(scores)&&scores.length===keys.length&&scores.every((n,i)=>Number.isInteger(n)&&n>=0&&n<=totals[i]);
 }
-function restore(){
- if(history.state?.view!==resultKey)return null;
+function personalResult(){
  try{
   const saved=JSON.parse(sessionStorage.getItem(resultKey));
   // Older sessions stored the seven scores as a plain array.
@@ -177,8 +233,8 @@ function clearResult(){
  history.replaceState(null,'',location.pathname);
  home();
 }
-function results(scores=tally(),{shared=false,uniform=false,saved=true,completed=false}={}){
- const rows=keys.map((key,i)=>({key,name:groups[key][0],domain:i<4?"temperament":"character",score:scores[i],total:totals[i]}));
+function results(scores=tally(),{shared=false,uniform=false,saved=true,completed=false,personal=shared?personalResult():null}={}){
+ const rows=keys.map((key,i)=>({key,name:groups[key][0],domain:i<4?"temperament":"character",score:scores[i],self:personal?.scores[i],peer:scores[i],total:totals[i]}));
  // A same-document Back can show the shared link during a quiz.
  // Keep its shuffled order and answers in memory only, until completion.
  const paused=shared&&order.length>0;
@@ -194,17 +250,21 @@ function results(scores=tally(),{shared=false,uniform=false,saved=true,completed
  ${paused?`<button class="primary resume" id="mine">내 검사 이어서 하기 · ${step+1} / ${order.length} ${arrow}</button>`:''}
  <div class="switch" role="group" aria-label="결과 보기 방식">
  <button aria-pressed="true" aria-controls="summary">한눈에 보기</button>
- <button aria-pressed="false" aria-controls="analysis">척도별 해석</button></div>
+ <button aria-pressed="false" aria-controls="analysis">척도별 해석</button>
+ ${personal?'<button aria-pressed="false" aria-controls="comparison">나와 비교</button>':''}</div>
  <div id="summary">
  <div class="chart">${sections(overviewRow)}</div>
- <p class="note shared-note">TCI-55 연구를 참고한 비공식 질문지예요. 한국인 규준이 없어 다른 사람과 점수를 비교할 수는 없어요.</p>
+ <p class="note shared-note">TCI-55 연구를 참고한 비공식 질문지예요. 한국인 규준이 없어 평균보다 높은지 낮은지는 알 수 없어요.</p>
  <p class="note">막대는 오른쪽 설명에 해당하는 답의 비율이에요. 문항에 따라 ‘아니다’도 포함돼요. <strong>길수록 더 좋은 성격이라는 뜻은 아니에요.</strong></p>
  <p class="note">인내력은 두 문항으로만 살펴봐요. 각 행을 누르면 자세한 해석을 볼 수 있어요.</p>
 
  </div>
  <div id="analysis" hidden>${shared?'<p class="note shared-note">TCI-55 연구를 참고한 비공식 질문지로, 한국인 규준은 없어요.</p>':''}<p class="note">양쪽 숫자는 각 설명에 해당하는 응답 수예요. 두 설명은 문항의 방향을 쉽게 풀어 쓴 예시예요. 한두 문항으로도 설명이 달라질 수 있어요.</p>
  <div class="details-grid">${sections(reading)}</div></div>
- ${paused?'':shared?`<div class="share-result invitation">
+ ${personal?`<div id="comparison" hidden><div class="profile"><div class="plot-choice" role="group" aria-label="차트 종류"><button data-plot="radar">레이더</button><button data-plot="line">꺾은선</button></div><div class="duo-key"><span class="self">나</span><span class="peer">상대</span></div></div><div class="chart">${sections(comparisonRow)}</div></div>`:''}
+ ${paused?'':personal?`<div class="share-result invitation">
+ <p class="note">내 결과는 이 브라우저 탭에만 임시 저장돼요. 비교해도 상대에게 내 점수가 전송되지 않아요.</p>
+ <button class="primary" id="mine">내 결과 보기 ${arrow}</button></div>`:shared?`<div class="share-result invitation">
  <div><h2>내 기질과 성격도 궁금하다면</h2>
  <p class="note">같은 55문항에 답해 보세요. 내 결과는 상대방에게 자동으로 공유되지 않아요.</p></div>
  <button class="primary" id="mine">나도 시작하기 ${arrow}</button></div>`:`<div class="share-result">
@@ -214,9 +274,15 @@ function results(scores=tally(),{shared=false,uniform=false,saved=true,completed
  <button id="again">결과 지우고 처음으로</button>`}
  </section>${formalGuide}${source}`);
  main.querySelectorAll('.bar i').forEach(el=>el.style.width=el.dataset.width+'%');
+ if(personal)setupComparison(rows);
  const tabs=main.querySelectorAll('.switch button');
  let origin=null;
  function show(panel,key){
+  if(personal){
+   const comparing=panel==='comparison';
+   shareButton.hidden=comparing||location.protocol==='file:';
+   main.querySelector('h1').textContent=comparing?'두 사람의 응답 비교':'함께 보는 일곱 가지 성향';
+  }
   if(key)origin={key,y:window.scrollY};
   main.querySelector('.reading.selected')?.classList.remove('selected');
   for(const tab of tabs){
@@ -242,6 +308,11 @@ function results(scores=tally(),{shared=false,uniform=false,saved=true,completed
  if(shared){
   if(paused&&answers.length)window.addEventListener('beforeunload',warnOnExit);
   document.querySelector('#mine').onclick=()=>{
+   if(personal&&!paused){
+    history.pushState({view:resultKey},'',location.pathname);
+    results(personal.scores,{uniform:personal.uniform});
+    return;
+   }
    history.pushState(null,'',location.pathname);
    if(paused)question();else home();
   };
@@ -315,8 +386,8 @@ function openLocation(){
   }
  }
  if(order.length){question();return}
- if(!location.hash){
-  const saved=restore();
+ if(!location.hash&&history.state?.view===resultKey){
+  const saved=personalResult();
   if(saved){results(saved.scores,{uniform:saved.uniform});return}
  }
  home();
