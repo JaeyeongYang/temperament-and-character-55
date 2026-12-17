@@ -33,7 +33,7 @@ const source = `<footer>
  <div class="privacy">
  <p>답변은 서버나 AI에 보내지 않아요. 이 탭에는 일곱 점수와 모든 답이 같았는지만 잠시 저장해요. <strong>‘결과 지우고 처음으로’</strong>를 누르면 이 탭에 저장한 정보가 지워져요.</p>
  </div>
- <div class="credits" lang="en"><span>Authored by <b>Jaeyeong Yang</b></span><span>Built with assistance from <b>ChatGPT</b></span></div>
+ <div class="credits" lang="en">Built by <b>Jaeyeong Yang</b> w/ <b>ChatGPT</b></div>
  </footer>`;
 function warnOnExit(event){
  event.preventDefault();

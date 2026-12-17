@@ -33,7 +33,7 @@ svg{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stro
 a{color:var(--teal);text-underline-offset:4px}
 a svg{font-size:.84em}
 header,main{width:min(89%,1040px);margin:auto}
-header,header strong,.row,.actions,.choice,.primary,.credits,#back{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header,header strong,.row,.actions,.choice,.primary,#back{display:flex;align-items:center;justify-content:space-between;gap:10px}
 header{height:78px;border-bottom:1px solid var(--line)}
 header strong{font-weight:820;font-size:23px;gap:9px;align-items:baseline;white-space:nowrap}
 header strong span{font-weight:620;font-size:16px;color:var(--teal)}
@@ -139,13 +139,12 @@ small,.note,details,footer,.terms{font-size:15px;color:var(--muted)}
  .formal-columns>div+div{border-top:1px solid #bdd5cb;padding-top:var(--inset)}
 }
 footer{border-top:1px solid var(--line);padding:var(--section) 0}
-.research,.credits{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
+.research{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
 footer h2{font-size:16px;font-weight:680;color:var(--ink);margin-bottom:8px}
 footer p{margin:4px 0}
 .privacy{padding:24px 0;margin:24px 0 0;border-top:1px solid var(--line)}
-.credits{font-size:14px;letter-spacing:0}
-.credits b{color:var(--ink)}
-.credits span:last-child{text-align:right}
+.credits{text-align:center;font-size:14px;letter-spacing:0}
+.credits b{font-weight:620;color:var(--ink)}
 /* 문항 */
 .quiz{max-width:660px;margin:clamp(24px,6vh,64px) auto}
 .track,.bar{display:block;height:8px;background:#e2e6da;border-radius:10px;overflow:hidden}
@@ -249,9 +248,7 @@ input{width:100%;padding:10px;margin-top:12px}
  .facet .clay{background-position:19% 99%}
  .facet h3{font-size:18px}
  .facet p,.facet strong{font-size:15px}
- .research,.credits{grid-template-columns:1fr;gap:var(--gap)}
- .credits{gap:4px}
- .credits span:last-child{text-align:left}
+ .research{grid-template-columns:1fr;gap:var(--gap)}
  .quiz h1{min-height:6em;font-size:clamp(23px,6.4vw,29px)}
  .choice{min-height:65px}
  .results h1{font-size:clamp(25px,7.6vw,32px);margin-bottom:8px}
