@@ -58,11 +58,11 @@ small,.note,details,footer,.terms{font-size:15px;color:var(--muted)}
  .site-actions :is(button,a):hover{background:#e3ece5;text-decoration:none}
  .site-actions :is(button,a):hover:not(.dismissed)::after{visibility:visible;transition:visibility 0s .25s}
 }
-#share-options{padding:24px}
-#share-options h2{font-size:21px}
-#share-options p{margin:8px 0 20px}
-#share-options button{width:100%}
-#share-options .primary{font-size:16px;padding:12px}
+:is(#share-options,#restore-options){padding:24px}
+:is(#share-options,#restore-options) h2{font-size:21px}
+:is(#share-options,#restore-options) p{margin:8px 0 20px}
+:is(#share-options,#restore-options) button{width:100%}
+:is(#share-options,#restore-options) .primary{font-size:16px;padding:12px}
 #share-empty{color:var(--teal);text-decoration:underline;text-underline-offset:4px;margin-top:8px}
 @media(max-width:355px){header{gap:4px}.site-actions{gap:0}}
 .primary,.choice{font-weight:680;width:100%;padding:15px 20px;border-radius:12px;font-size:18px}

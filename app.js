@@ -283,7 +283,69 @@ function clearResult(){
  }
  returnHome();
 }
-function results(scores=tally(),{shared=false,uniform=false,saved=true,completed=false,personal=shared?resultStore.read():null}={}){
+const restorePrompt=`<div class="share-result invitation">
+ <p class="note">공유받은 결과가 본인의 것이라면 이 브라우저에 저장해 다시 볼 수 있어요. 원래 검사 일시는 링크에 포함되지 않아요.</p>
+ <button class="primary" id="restore" aria-haspopup="dialog">내 기록으로 저장</button></div>
+ <dialog id="restore-options" aria-labelledby="restore-heading" aria-describedby="restore-detail">
+  <form method="dialog">
+   <h2 id="restore-heading">공유받은 결과를 내 기록으로 저장할까요?</h2>
+   <p class="note" id="restore-detail" aria-live="polite"></p>
+   <button type="button" class="primary" id="restore-confirm">내 기록으로 저장</button>
+   <button autofocus>취소</button>
+  </form>
+ </dialog>`;
+function resultActions({paused,restore,personal,shared,saved,sameScores}){
+ if(paused)return '';
+ if(restore&&!sameScores)return restorePrompt;
+ if(personal)return `<div class="share-result invitation">
+ <p class="note">${sameScores?'일곱 점수가 저장된 내 결과와 같아요. 기존 기록을 그대로 유지해요.':'내 결과는 이 브라우저에만 저장돼요. 비교해도 상대에게 내 점수가 전송되지 않아요.'}</p>
+ <button class="primary" id="mine">내 결과 보기 ${arrow}</button></div>`;
+ if(shared)return `<div class="share-result invitation">
+ <div><h2>내 기질과 성격도 궁금하다면</h2>
+ <p class="note">같은 55문항에 답해 보세요. 내 결과는 상대방에게 자동으로 공유되지 않아요.</p></div>
+ <button class="primary" id="mine">나도 시작하기 ${arrow}</button></div>`;
+ return `<div class="share-result">
+ <p class="note"><strong>링크를 가진 누구나 일곱 점수와 해석을 볼 수 있어요.</strong> 내 결과를 지워도 이미 보낸 링크는 계속 열려요. 링크는 메시지나 방문 기록에 남을 수 있어요. 개별 답변은 담지 않지만 0점이나 만점이면 답을 짐작할 수 있어요.</p>
+ <div><button class="primary" id="send">내 결과 공유하기 ${external}</button>
+ <button id="blank">결과 없이 시작 링크만 공유하기</button></div></div>
+ <button id="again">${saved?'결과 지우고 처음으로':'저장하지 않고 처음으로'}</button>`;
+}
+function setupRestore(scores,personal){
+ const dialog=main.querySelector('#restore-options');
+ const trigger=main.querySelector('#restore');
+ const detail=dialog.querySelector('#restore-detail');
+ const submit=dialog.querySelector('#restore-confirm');
+ const expected=JSON.stringify(personal);
+
+ // Check against the record shown on this page, even before the dialog opened.
+ function needsRefresh(){
+  if(JSON.stringify(resultStore.read())===expected)return false;
+  dialog.close();
+  checkStoredResult();
+  main.querySelector('#record-change button')?.focus();
+  return true;
+ }
+ trigger.onclick=()=>{
+  if(needsRefresh())return;
+  detail.textContent='본인의 결과인 경우에만 저장해 주세요.'+
+   (personal?' 기존 기록을 덮어쓰면 이전 결과와 검사 일시는 복구할 수 없어요.':'');
+  submit.textContent=personal?'기존 기록 덮어쓰기':'내 기록으로 저장';
+  dialog.showModal();
+ };
+ submit.onclick=()=>{
+  if(needsRefresh())return;
+  // Links contain neither a completion date nor the original answer pattern.
+  if(!resultStore.save({scores})){
+   detail.textContent='결과를 저장하지 못했어요. 브라우저의 저장 공간과 사이트 설정을 확인해 주세요.';
+   return;
+  }
+  dialog.close();
+  history.replaceState({view:resultKey},'',url);
+  results(scores);
+  main.querySelector('h1').insertAdjacentHTML('afterend','<p class="note" role="status">이 브라우저에 내 기록으로 저장했어요. 원래 검사 일시는 알 수 없어요.</p>');
+ };
+}
+function results(scores=tally(),{shared=false,restore=false,uniform=false,saved=true,completed=false,personal=shared?resultStore.read():null}={}){
  renderedRecord=saved?JSON.stringify(shared?personal:resultStore.read()):undefined;
  const summaryTitle=shared?resultTitle:'내 검사 결과 · 기질과 성격 탐색';
  document.title=summaryTitle;
@@ -291,6 +353,7 @@ function results(scores=tally(),{shared=false,uniform=false,saved=true,completed
  // A same-document Back can show the shared link during a quiz.
  // Keep its shuffled order and answers in memory only, until completion.
  const paused=shared&&order.length>0;
+ const sameScores=restore&&personal&&scores.every((score,i)=>score===personal.scores[i]);
  if(!shared){answers=[];order=[];step=0}
  const temperament=rows.filter(row=>row.domain==="temperament");
  const character=rows.filter(row=>row.domain==="character");
@@ -315,16 +378,7 @@ function results(scores=tally(),{shared=false,uniform=false,saved=true,completed
  <div id="analysis" hidden>${shared?'<p class="note shared-note">TCI-55 연구를 참고한 비공식 질문지로, 한국인 규준은 없어요.</p>':''}<p class="note">양쪽 숫자는 각 설명에 해당하는 응답 수예요. 두 설명은 문항의 방향을 쉽게 풀어 쓴 예시예요. 한두 문항으로도 설명이 달라질 수 있어요.</p>
  <div class="details-grid">${sections(reading)}</div></div>
  ${personal?`<div id="comparison" hidden><div class="profile"><div class="plot-choice" role="group" aria-label="차트 종류"><button data-plot="radar">레이더</button><button data-plot="line">꺾은선</button></div><div class="duo-key"><span class="self">나</span><span class="peer">상대</span></div></div><div class="chart">${sections(comparisonRow)}</div></div>`:''}
- ${paused?'':personal?`<div class="share-result invitation">
- <p class="note">내 결과는 이 브라우저에만 저장돼요. 비교해도 상대에게 내 점수가 전송되지 않아요.</p>
- <button class="primary" id="mine">내 결과 보기 ${arrow}</button></div>`:shared?`<div class="share-result invitation">
- <div><h2>내 기질과 성격도 궁금하다면</h2>
- <p class="note">같은 55문항에 답해 보세요. 내 결과는 상대방에게 자동으로 공유되지 않아요.</p></div>
- <button class="primary" id="mine">나도 시작하기 ${arrow}</button></div>`:`<div class="share-result">
- <p class="note"><strong>링크를 가진 누구나 일곱 점수와 해석을 볼 수 있어요.</strong> 내 결과를 지워도 이미 보낸 링크는 계속 열려요. 링크는 메시지나 방문 기록에 남을 수 있어요. 개별 답변은 담지 않지만 0점이나 만점이면 답을 짐작할 수 있어요.</p>
- <div><button class="primary" id="send">내 결과 공유하기 ${external}</button>
- <button id="blank">결과 없이 시작 링크만 공유하기</button></div></div>
- <button id="again">${saved?'결과 지우고 처음으로':'저장하지 않고 처음으로'}</button>`}
+ ${resultActions({paused,restore,personal,shared,saved,sameScores})}
  </section>${formalGuide}${source}`);
  main.querySelectorAll('.bar i').forEach(el=>el.style.width=el.dataset.width+'%');
  if(personal)setupComparison(rows);
@@ -335,6 +389,7 @@ function results(scores=tally(),{shared=false,uniform=false,saved=true,completed
    panel==='analysis'?'척도별 해석 · '+summaryTitle:summaryTitle;
   if(personal){
    const comparing=panel==='comparison';
+   if(restore&&!paused)main.querySelector('.invitation').hidden=comparing;
    shareButton.hidden=comparing||location.protocol==='file:';
    main.querySelector('h1').textContent=comparing?'두 사람의 응답 비교':'함께 보는 일곱 가지 성향';
   }
@@ -361,6 +416,7 @@ function results(scores=tally(),{shared=false,uniform=false,saved=true,completed
  const resultLink=url+'result.html#result=v1.'+scores.join('.');
  configureShare(resultLink,shared);
  if(shared){
+  if(restore&&!paused&&!sameScores){setupRestore(scores,personal);return}
   if(paused&&answers.length)window.addEventListener('beforeunload',warnOnExit);
   document.querySelector('#mine').onclick=()=>{
    if(personal&&!paused){
@@ -437,11 +493,11 @@ async function share(link,kind){
  }
 };
 function openLocation(){
- const match=location.hash.match(/^#result=v1((?:\.(?:0|[1-9]\d?)){7})$/);
+ const match=location.hash.match(/^#result=v1((?:\.(?:0|[1-9]\d?)){7})(&restore)?$/);
  if(match){
   const scores=match[1].slice(1).split('.').map(Number);
   if(validScores(scores)){
-   results(scores,{shared:true});return;
+   results(scores,{shared:true,restore:!!match[2]});return;
   }
  }
  if(order.length){question();return}
