@@ -33,20 +33,19 @@ svg{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stro
 a{color:var(--teal);text-underline-offset:4px}
 a svg{font-size:.84em}
 header,main{width:min(89%,1040px);margin:auto}
-header,header strong,.row,.actions,.choice,.primary,.share,.credits,#back{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header,header strong,.row,.actions,.choice,.primary,.credits,#back{display:flex;align-items:center;justify-content:space-between;gap:10px}
 header{height:78px;border-bottom:1px solid var(--line)}
 header strong{font-weight:820;font-size:23px;gap:9px;align-items:baseline;white-space:nowrap}
 header strong span{font-weight:620;font-size:16px;color:var(--teal)}
 @media(max-width:420px){
  header strong span{font-size:14px}
- header .share{font-size:13px}
 }
 @media(max-width:520px){
  header strong{flex-direction:column;gap:0;line-height:1.25}
 }
-.share,small,.note,details,footer,.terms{font-size:15px;color:var(--muted)}
+small,.note,details,footer,.terms{font-size:15px;color:var(--muted)}
 .site-actions{display:flex;align-items:center;gap:4px;margin-right:-8px}
-.site-actions :is(button,a){display:grid;place-items:center;position:relative;width:44px;height:44px;padding:0;border-radius:10px;color:var(--ink)}
+.site-actions :is(button,a){display:grid;place-items:center;place-content:center;position:relative;width:44px;height:44px;padding:0;border-radius:10px;color:var(--ink)}
 .site-actions svg{width:22px;height:22px}
 .github svg{fill:#1f2328;stroke:none}
 .site-actions :is(button,a)::after{
@@ -225,7 +224,7 @@ footer p{margin:4px 0}
 dialog{border:0;border-radius:16px;width:min(90%,440px);background:var(--paper);color:inherit}
 dialog::backdrop{background:#112c2977}
 input{width:100%;padding:10px;margin-top:12px}
-@media(hover:hover){.choice:hover{border-color:var(--teal)}.primary:enabled:hover{background:#104f46}.scale:hover{background:var(--rail)}.share:hover,a:hover{text-decoration:underline}}
+@media(hover:hover){.choice:hover{border-color:var(--teal)}.primary:enabled:hover{background:#104f46}.scale:hover{background:var(--rail)}a:hover{text-decoration:underline}}
 @media(min-width:761px){
  .chart,.details-grid,.share-result{
   display:grid;
@@ -240,7 +239,7 @@ input{width:100%;padding:10px;margin-top:12px}
  body{font-size:16px}
  header{height:64px}
  header strong{font-size:18px}
- .share,small,.note,details,footer,.terms{font-size:14px}
+ small,.note,details,footer,.terms{font-size:14px}
  .cover{display:flex;flex-direction:column;align-items:stretch;gap:24px;margin:24px 0 var(--section)}
  .cover .art{aspect-ratio:2.05;background-position:99% 81%;border-radius:65% 65% 10px 10px / 35% 35% 10px 10px;max-height:280px}
  .cover h1{font-size:clamp(29px,8.4vw,41px);margin-bottom:16px}
