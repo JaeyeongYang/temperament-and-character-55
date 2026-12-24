@@ -8,7 +8,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.66.0",
-    "liquidjs": "10.31.0",
+    "liquidjs": "10.31.1",
     "yaml": "2.9.1"
   }
 }
